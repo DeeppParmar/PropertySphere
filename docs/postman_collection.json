@@ -1,0 +1,53 @@
+{
+  "info": {
+    "name": "PropertySphere API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Login (Home Seeker)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"email\":\"prospect@propertysphere.local\",\"password\":\"DemoPass123!\"}" }
+      }
+    },
+    {
+      "name": "Geo Search Listings",
+      "request": { "method": "GET", "url": "{{baseUrl}}/listings/search/geo?lat=30.26&lng=-97.75&radiusKm=25" }
+    },
+    {
+      "name": "Submit Rental Application",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/applications",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"listingId\":\"lst_ac_302\",\"monthlyIncomeCents\":950000,\"employmentStatus\":\"Engineer\",\"desiredMoveIn\":\"2027-01-15\",\"leaseMonths\":12,\"idempotencyKey\":\"pm_001\"}" }
+      }
+    },
+    {
+      "name": "Confirm Rent Payment",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/payments/confirm",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"leaseId\":\"lse_active_1\",\"rentScheduleId\":\"rs_101_dec\",\"paymentType\":\"rent\",\"paymentMethod\":\"ach_sandbox\",\"amountCents\":252500,\"idempotencyKey\":\"pm_pay_001\",\"confirmed\":true}" }
+      }
+    }
+  ]
+}

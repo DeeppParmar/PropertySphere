@@ -1,0 +1,205 @@
+openapi: 3.0.3
+info:
+  title: PropertySphere API
+  version: 1.0.0
+  description: Property Listings, Rental Lifecycle, Billing & Facility Management REST API
+servers:
+  - url: /api/v1
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /health:
+    get:
+      summary: Liveness check
+      responses:
+        '200': { description: Service is alive }
+  /ready:
+    get:
+      summary: Database readiness check
+      responses:
+        '200': { description: Database connected }
+  /auth/register:
+    post:
+      summary: Register prospective tenant account
+      responses:
+        '201': { description: Registered }
+  /auth/login:
+    post:
+      summary: Authenticate with email and password
+      responses:
+        '200': { description: JWT access and refresh token issued }
+  /auth/refresh:
+    post:
+      summary: Rotate refresh token
+      responses:
+        '200': { description: Rotated tokens issued }
+  /properties:
+    get:
+      summary: List properties scoped by role
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Property list }
+    post:
+      summary: Create property (Owner/Admin)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Property created }
+  /properties/{id}/units:
+    post:
+      summary: Add unit to owned property
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '201': { description: Unit created }
+  /listings:
+    get:
+      summary: Search property listings
+      responses:
+        '200': { description: Paginated listings }
+    post:
+      summary: Publish listing for available unit
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Listing published }
+  /listings/search/geo:
+    get:
+      summary: Geospatial Haversine search via FastAPI
+      responses:
+        '200': { description: Distance-sorted listings and area summary }
+  /inquiries:
+    get:
+      summary: List inquiries scoped to user/broker
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Inquiry list }
+    post:
+      summary: Send prospect inquiry
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Inquiry created }
+  /visits:
+    get:
+      summary: List scheduled site visits
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Site visits }
+    post:
+      summary: Request property tour
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Site visit requested }
+  /applications:
+    get:
+      summary: List applications scoped to applicant/broker/owner/admin
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Applications }
+    post:
+      summary: Submit rental application (idempotent, duplicate-safe)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Application submitted }
+        '409': { description: Duplicate active application }
+  /applications/{id}/decision:
+    patch:
+      summary: Pre-screen (Broker) or Approve/Reject (Owner)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Decision recorded }
+  /leases:
+    get:
+      summary: List leases scoped to tenant/owner/facility/admin
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Leases }
+  /leases/{id}/sign:
+    post:
+      summary: Complete sandbox e-signature and activate lease
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Lease activated }
+        '409': { description: Overlapping active lease prevented }
+  /leases/{id}/renew:
+    post:
+      summary: Request lease renewal
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Renewal requested }
+  /rent-schedules:
+    get:
+      summary: List rent schedules
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Rent schedules }
+  /deposits:
+    get:
+      summary: List security deposit ledgers
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Deposit ledgers }
+  /payments/confirm:
+    post:
+      summary: Confirm sandbox payment and generate receipt
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Payment confirmed with receipt number }
+  /payments/webhook:
+    post:
+      summary: HMAC-SHA256 verified payment webhook
+      responses:
+        '200': { description: Accepted }
+  /maintenance:
+    get:
+      summary: List maintenance requests
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Maintenance requests }
+    post:
+      summary: Create maintenance ticket
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Ticket created }
+  /documents/{id}/download:
+    get:
+      summary: Retrieve signed download token for authorized document
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Verified document download payload }
+        '403': { description: Unauthorized document access denied and audited }
+  /owner/analytics:
+    get:
+      summary: Owner-scoped occupancy, yield, and valuation analytics
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Analytics report }
+  /admin/analytics:
+    get:
+      summary: Platform-wide analytics (Admin only)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Global analytics }
+  /admin/users:
+    get:
+      summary: List user accounts (Admin only)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Users }
+  /admin/incidents/overlap-check:
+    get:
+      summary: Verify zero overlapping active leases
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Integrity status }

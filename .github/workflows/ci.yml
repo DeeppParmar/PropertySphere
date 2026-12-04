@@ -1,0 +1,29 @@
+name: PropertySphere CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r py/requirements.txt
+      - run: cd py && python -m pytest -v && python benchmark.py
+
+  backend-and-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix backend ci && npm --prefix backend run typecheck && npm --prefix backend test
+      - run: npm --prefix backend exec node dist/scripts/incident-sim.js
+      - run: npm --prefix web ci && npm --prefix web run typecheck && npm --prefix web test && npm --prefix web run build

@@ -1,0 +1,16 @@
+{
+  "name": "propertysphere",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PropertySphere — Property Listings, Rental Lifecycle & Facility Management Platform",
+  "scripts": {
+    "build": "npm --prefix backend run build && npm --prefix web run build",
+    "test:backend": "npm --prefix backend test",
+    "test:web": "npm --prefix web test",
+    "test:e2e": "npm --prefix web run test:e2e",
+    "lint": "npm --prefix backend run typecheck && npm --prefix web run typecheck"
+  },
+  "dependencies": {
+    "next": "^15.5.29"
+  }
+}
